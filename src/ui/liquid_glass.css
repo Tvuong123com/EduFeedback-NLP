@@ -1,0 +1,850 @@
+/* =====================================================================
+   EDUFEEDBACK AI - AURORA BENTO LIQUID GLASS DESIGN SYSTEM v3.0
+   Phong cách: Enterprise SaaS Command Shell & Multi-Layered Frosted Bento
+   Chuẩn tuân thủ: WCAG AA (Contrast >= 4.5:1, Touch Target >= 44px, Reduced Motion)
+   ===================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
+:root {
+    /* 1. BẢNG MÀU PHÔNG NỀN AURORA (CANVAS & BENTO SURFACES) */
+    --lg-canvas-bg: #0B0F19;
+    --lg-canvas-gradient:
+        radial-gradient(ellipse 80% 50% at 12% -5%, rgba(6, 182, 212, 0.16) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 50% at 88% 8%, rgba(99, 102, 241, 0.15) 0%, transparent 55%),
+        radial-gradient(ellipse 60% 55% at 50% 100%, rgba(16, 185, 129, 0.08) 0%, transparent 60%),
+        linear-gradient(180deg, #0B0F19 0%, #070A12 100%);
+
+    --lg-glass-deep: rgba(15, 23, 42, 0.76);
+    --lg-glass-card: rgba(30, 41, 59, 0.65);
+    --lg-glass-bento: linear-gradient(160deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.82) 100%);
+    --lg-glass-floating: rgba(30, 41, 59, 0.88);
+    --lg-glass-hover: rgba(51, 65, 85, 0.78);
+    --lg-glass-input: rgba(15, 23, 42, 0.68);
+
+    /* 2. BỘ LỌC KÍNH MỜ (BLUR & SATURATION TOKENS) */
+    --lg-blur-base: blur(18px) saturate(180%);
+    --lg-blur-heavy: blur(24px) saturate(200%);
+    --lg-blur-subtle: blur(12px) saturate(160%);
+
+    /* 3. VIỀN PHÁT QUANG (LIQUID GLOW BORDERS) */
+    --lg-border-subtle: 1px solid rgba(255, 255, 255, 0.12);
+    --lg-border-light: 1px solid rgba(255, 255, 255, 0.18);
+    --lg-border-cyan-glow: 1px solid rgba(6, 182, 212, 0.55);
+    --lg-border-indigo-glow: 1px solid rgba(99, 102, 241, 0.50);
+    --lg-border-emerald-glow: 1px solid rgba(16, 185, 129, 0.50);
+    --lg-border-crimson-glow: 1px solid rgba(239, 68, 68, 0.60);
+
+    /* 4. ĐỔ BÓNG & QUANG HỌC LÂN TINH (SHADOWS & AMBIENT GLOWS) */
+    --lg-shadow-card: 0 10px 32px -4px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    --lg-shadow-glow-cyan: 0 10px 28px -4px rgba(6, 182, 212, 0.28), inset 0 1px 0 rgba(56, 189, 248, 0.22);
+    --lg-shadow-glow-indigo: 0 10px 28px -4px rgba(99, 102, 241, 0.26), inset 0 1px 0 rgba(129, 140, 248, 0.22);
+    --lg-shadow-glow-crimson: 0 10px 30px -4px rgba(239, 68, 68, 0.34);
+
+    /* 5. ĐỘ TƯƠNG PHẢN VĂN BẢN (HIGH-CONTRAST TYPOGRAPHY TOKENS) */
+    --lg-text-high: #F8FAFC;        /* Slate 50 (~16:1 contrast) */
+    --lg-text-med: #94A3B8;         /* Slate 400 (5.6:1 >= 4.5:1) */
+    --lg-text-subtle: #64748B;
+    --lg-text-inverse: #0F172A;
+
+    /* 6. MÀU NGỮ NGHĨA CẢM XÚC & CHỦ ĐỀ */
+    --lg-sentiment-pos: #10B981;
+    --lg-sentiment-pos-bg: rgba(16, 185, 129, 0.18);
+    --lg-sentiment-pos-border: rgba(16, 185, 129, 0.38);
+
+    --lg-sentiment-neu: #F59E0B;
+    --lg-sentiment-neu-bg: rgba(245, 158, 11, 0.18);
+    --lg-sentiment-neu-border: rgba(245, 158, 11, 0.38);
+
+    --lg-sentiment-neg: #EF4444;
+    --lg-sentiment-neg-bg: rgba(239, 68, 68, 0.20);
+    --lg-sentiment-neg-border: rgba(239, 68, 68, 0.42);
+
+    --lg-topic-lecturer: #38BDF8;
+    --lg-topic-lecturer-bg: rgba(56, 189, 248, 0.16);
+
+    --lg-topic-program: #A855F7;
+    --lg-topic-program-bg: rgba(168, 85, 247, 0.16);
+
+    --lg-topic-facility: #F43F5E;
+    --lg-topic-facility-bg: rgba(244, 63, 94, 0.18);
+
+    --lg-topic-other: #94A3B8;
+    --lg-topic-other-bg: rgba(148, 163, 184, 0.15);
+
+    /* 7. BO GÓC & KHÔNG GIAN (RADII & DIMENSIONS) */
+    --lg-radius-sm: 8px;
+    --lg-radius-md: 12px;
+    --lg-radius-lg: 16px;
+    --lg-radius-xl: 20px;
+    --lg-radius-full: 9999px;
+
+    /* 8. QUY CHUẨN MỤC TIÊU CHẠM (TOUCH TARGET STANDARD) */
+    --lg-touch-min-height: 44px;
+    --lg-touch-min-width: 44px;
+
+    /* 9. CHUYỂN ĐỘNG & VI TƯƠNG TÁC (MICRO-INTERACTIONS) */
+    --lg-transition-fast: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+    --lg-transition-smooth: border-color 0.24s ease, background-color 0.24s ease, box-shadow 0.24s ease;
+    --lg-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* =====================================================================
+   GLOBAL APP SHELL & SIDEBAR RAIL
+   ===================================================================== */
+body, [data-testid="stAppViewContainer"] {
+    background-color: var(--lg-canvas-bg) !important;
+    background-image: var(--lg-canvas-gradient) !important;
+    background-attachment: fixed !important;
+    color: var(--lg-text-high) !important;
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif !important;
+    -webkit-font-smoothing: antialiased !important;
+}
+
+header[data-testid="stHeader"] {
+    background: transparent !important;
+    backdrop-filter: none !important;
+}
+
+.block-container {
+    padding-top: 1.6rem !important;
+    padding-bottom: 3rem !important;
+    max-width: 1460px !important;
+}
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.94) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    backdrop-filter: var(--lg-blur-heavy) !important;
+    -webkit-backdrop-filter: var(--lg-blur-heavy) !important;
+    border-right: var(--lg-border-subtle) !important;
+    box-shadow: 6px 0 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Navigation Rail Radio Buttons inside Sidebar */
+[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label {
+    background: rgba(30, 41, 59, 0.45) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 12px !important;
+    padding: 10px 14px !important;
+    min-height: var(--lg-touch-min-height) !important;
+    cursor: pointer !important;
+    transition: var(--lg-transition-fast) !important;
+    margin: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label:hover {
+    background: rgba(51, 65, 85, 0.65) !important;
+    border-color: rgba(56, 189, 248, 0.45) !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label:has(input:checked) {
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.24) 0%, rgba(59, 130, 246, 0.26) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.65) !important;
+    box-shadow: 0 4px 18px rgba(6, 182, 212, 0.22) !important;
+}
+
+[data-testid="stSidebar"] .stRadio > div[role="radiogroup"] > label p {
+    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    color: var(--lg-text-high) !important;
+}
+
+/* =====================================================================
+   AURORA COMMAND BAR & BENTO CONTAINERS (v3.0)
+   ===================================================================== */
+.aurora-command-bar {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.72) 100%);
+    backdrop-filter: var(--lg-blur-base);
+    -webkit-backdrop-filter: var(--lg-blur-base);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--lg-radius-lg);
+    padding: 14px 22px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    box-shadow: var(--lg-shadow-card);
+}
+
+.command-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: var(--lg-radius-full);
+    padding: 6px 13px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #E2E8F0;
+}
+
+.command-pill-mono {
+    font-family: var(--lg-font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+.bento-section-header {
+    background: var(--lg-glass-bento);
+    backdrop-filter: var(--lg-blur-base);
+    -webkit-backdrop-filter: var(--lg-blur-base);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--lg-radius-lg);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--lg-shadow-card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+.bento-icon-box {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(6, 182, 212, 0.22) 0%, rgba(99, 102, 241, 0.22) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.40);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #38BDF8;
+    flex-shrink: 0;
+}
+
+.bento-panel {
+    background: var(--lg-glass-bento);
+    backdrop-filter: var(--lg-blur-base);
+    -webkit-backdrop-filter: var(--lg-blur-base);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    border-radius: var(--lg-radius-lg);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--lg-shadow-card);
+    transition: var(--lg-transition-smooth);
+}
+
+.bento-panel:hover {
+    border-color: rgba(56, 189, 248, 0.35);
+}
+
+/* Keyword Attribution Chips (XAI) */
+.xai-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.xai-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    border-radius: var(--lg-radius-full);
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #F8FAFC;
+}
+
+.xai-chip-score {
+    font-family: var(--lg-font-mono);
+    font-size: 0.74rem;
+    color: #38BDF8;
+    background: rgba(6, 182, 212, 0.16);
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+
+/* Closed-Loop Lifecycle Stepper */
+.lifecycle-stepper {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+}
+
+.lifecycle-step {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 12px;
+    padding: 12px 14px;
+    text-align: center;
+}
+
+.lifecycle-step.done {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+.lifecycle-step.active {
+    background: rgba(6, 182, 212, 0.18);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 18px rgba(6, 182, 212, 0.20);
+}
+
+/* =====================================================================
+   CORE LIQUID GLASS COMPONENTS (PRESERVED & REFINED)
+   ===================================================================== */
+
+/* 1. Thẻ kính chuẩn (Liquid Glass Card) */
+.liquid-glass-card {
+    background: var(--lg-glass-card) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    -webkit-backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-lg) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    padding: 22px !important;
+    color: var(--lg-text-high) !important;
+    transition: var(--lg-transition-smooth) !important;
+}
+
+.liquid-glass-card:hover {
+    border: var(--lg-border-cyan-glow) !important;
+    box-shadow: var(--lg-shadow-glow-cyan) !important;
+}
+
+/* 2. Thẻ chỉ số nổi (Floating Metric Card) */
+.liquid-metric-card, .metric-card {
+    background: var(--lg-glass-bento) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    -webkit-backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-lg) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    padding: 20px 18px !important;
+    text-align: left !important;
+    transition: var(--lg-transition-smooth) !important;
+}
+
+.liquid-metric-card:hover, .metric-card:hover {
+    border-color: rgba(56, 189, 248, 0.5) !important;
+    box-shadow: var(--lg-shadow-glow-cyan) !important;
+}
+
+.metric-val, .liquid-metric-val {
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
+    font-variant-numeric: tabular-nums !important;
+    font-size: 2.1rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    margin: 8px 0 4px 0 !important;
+    line-height: 1.15 !important;
+}
+
+/* 3. Tiêu đề thương hiệu cao cấp */
+.main-title {
+    font-size: 2.25rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    background: linear-gradient(135deg, #F8FAFC 0%, #38BDF8 55%, #818CF8 100%) !important;
+    -webkit-background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    margin-bottom: 0.25rem !important;
+}
+
+.sub-title {
+    font-size: 1.0rem !important;
+    color: var(--lg-text-med) !important;
+    margin-bottom: 1.2rem !important;
+    line-height: 1.6 !important;
+}
+
+/* 4. Huy hiệu kính Cảm xúc & Chủ đề (Glass Badges) */
+.badge-sentiment-pos, .liquid-badge-pos {
+    background: var(--lg-sentiment-pos-bg) !important;
+    color: var(--lg-sentiment-pos) !important;
+    border: 1px solid var(--lg-sentiment-pos-border) !important;
+    backdrop-filter: var(--lg-blur-subtle) !important;
+    padding: 8px 18px !important;
+    border-radius: var(--lg-radius-full) !important;
+    font-weight: 700 !important;
+    font-size: 1.0rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: var(--lg-touch-min-height) !important;
+}
+
+.badge-sentiment-neu, .liquid-badge-neu {
+    background: var(--lg-sentiment-neu-bg) !important;
+    color: var(--lg-sentiment-neu) !important;
+    border: 1px solid var(--lg-sentiment-neu-border) !important;
+    backdrop-filter: var(--lg-blur-subtle) !important;
+    padding: 8px 18px !important;
+    border-radius: var(--lg-radius-full) !important;
+    font-weight: 700 !important;
+    font-size: 1.0rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: var(--lg-touch-min-height) !important;
+}
+
+.badge-sentiment-neg, .liquid-badge-neg {
+    background: var(--lg-sentiment-neg-bg) !important;
+    color: var(--lg-sentiment-neg) !important;
+    border: 1px solid var(--lg-sentiment-neg-border) !important;
+    backdrop-filter: var(--lg-blur-subtle) !important;
+    padding: 8px 18px !important;
+    border-radius: var(--lg-radius-full) !important;
+    font-weight: 700 !important;
+    font-size: 1.0rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: var(--lg-touch-min-height) !important;
+}
+
+.badge-topic, .liquid-badge-topic {
+    background: var(--lg-topic-lecturer-bg) !important;
+    color: var(--lg-topic-lecturer) !important;
+    border: 1px solid rgba(56, 189, 248, 0.35) !important;
+    backdrop-filter: var(--lg-blur-subtle) !important;
+    padding: 8px 18px !important;
+    border-radius: var(--lg-radius-full) !important;
+    font-weight: 700 !important;
+    font-size: 1.0rem !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: var(--lg-touch-min-height) !important;
+}
+
+/* 5. Cảnh báo bức xúc khẩn cấp (Urgent Pulse Banner) */
+.urgent-banner, .liquid-urgent-banner {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.20) 0%, rgba(136, 19, 55, 0.32) 100%) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    border: 1px solid rgba(248, 113, 113, 0.45) !important;
+    border-left: 6px solid #EF4444 !important;
+    border-radius: var(--lg-radius-md) !important;
+    padding: 18px 22px !important;
+    color: #FECDD3 !important;
+    box-shadow: var(--lg-shadow-glow-crimson) !important;
+    margin: 16px 0 !important;
+    font-weight: 600 !important;
+    line-height: 1.6 !important;
+}
+
+/* 6. Khối hiển thị phân rã Đa khía cạnh (Multi-aspect Card) */
+.liquid-aspect-box {
+    background: rgba(15, 23, 42, 0.70) !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    border-radius: var(--lg-radius-md) !important;
+    padding: 16px 20px !important;
+    margin-bottom: 12px !important;
+    transition: var(--lg-transition-fast) !important;
+}
+
+.liquid-aspect-box:hover {
+    border-color: rgba(6, 182, 212, 0.42) !important;
+    background: rgba(30, 41, 59, 0.72) !important;
+}
+
+/* 7. Khối gợi ý hành động tự động (Recommendation Action Card) */
+.liquid-recommendation-card {
+    background: linear-gradient(135deg, rgba(30, 41, 59, 0.84) 0%, rgba(15, 23, 42, 0.88) 100%) !important;
+    border: 1px solid rgba(56, 189, 248, 0.32) !important;
+    border-left: 5px solid #06B6D4 !important;
+    border-radius: var(--lg-radius-md) !important;
+    padding: 18px 20px !important;
+    margin-top: 14px !important;
+    box-shadow: 0 6px 22px rgba(6, 182, 212, 0.14) !important;
+}
+
+/* =====================================================================
+   STREAMLIT NATIVE WIDGET OVERRIDES FOR LIQUID GLASS v3.0
+   ===================================================================== */
+
+/* Sub-Tabs điều hướng kính lỏng gọn gàng */
+.stTabs [data-baseweb="tab-list"] {
+    background: rgba(15, 23, 42, 0.72) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: 14px !important;
+    padding: 5px 7px !important;
+    gap: 6px !important;
+    margin-bottom: 20px !important;
+}
+
+.stTabs [data-baseweb="tab"] {
+    min-height: var(--lg-touch-min-height) !important;
+    border-radius: 10px !important;
+    padding: 9px 18px !important;
+    color: var(--lg-text-med) !important;
+    font-weight: 600 !important;
+    font-size: 0.92rem !important;
+    border: none !important;
+    background: transparent !important;
+    cursor: pointer !important;
+    transition: var(--lg-transition-fast) !important;
+}
+
+.stTabs [data-baseweb="tab"]:hover {
+    color: var(--lg-text-high) !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.stTabs [aria-selected="true"] {
+    background: linear-gradient(135deg, #06B6D4 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 4px 16px rgba(6, 182, 212, 0.36) !important;
+}
+
+/* Nút bấm (Button) */
+.stButton button, .stDownloadButton button, .stFormSubmitButton button {
+    min-height: var(--lg-touch-min-height) !important;
+    border-radius: var(--lg-radius-md) !important;
+    font-weight: 700 !important;
+    font-size: 0.92rem !important;
+    cursor: pointer !important;
+    transition: var(--lg-transition-fast) !important;
+    touch-action: manipulation !important;
+}
+
+.stButton button[kind="primary"], .stDownloadButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] {
+    background: linear-gradient(135deg, #06B6D4 0%, #2563EB 100%) !important;
+    color: #FFFFFF !important;
+    border: 1px solid rgba(56, 189, 248, 0.4) !important;
+    box-shadow: 0 4px 18px rgba(6, 182, 212, 0.30) !important;
+}
+
+.stButton button[kind="primary"]:hover, .stDownloadButton button[kind="primary"]:hover {
+    box-shadow: 0 6px 24px rgba(6, 182, 212, 0.50) !important;
+    border-color: rgba(125, 211, 252, 0.8) !important;
+}
+
+.stButton button[kind="secondary"], .stDownloadButton button[kind="secondary"] {
+    background: rgba(30, 41, 59, 0.72) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    color: var(--lg-text-high) !important;
+    border: var(--lg-border-subtle) !important;
+}
+
+.stButton button[kind="secondary"]:hover, .stDownloadButton button[kind="secondary"]:hover {
+    border: var(--lg-border-cyan-glow) !important;
+    background: rgba(51, 65, 85, 0.85) !important;
+}
+
+.stButton button:focus-visible, .stTabs [data-baseweb="tab"]:focus-visible {
+    outline: 2px solid #38BDF8 !important;
+    outline-offset: 2px !important;
+}
+
+/* Ô nhập liệu văn bản (Text Area, Inputs, Selects) */
+.stTextArea textarea, .stTextInput input, .stSelectbox div[data-baseweb="select"] {
+    background: var(--lg-glass-input) !important;
+    backdrop-filter: var(--lg-blur-subtle) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-md) !important;
+    color: var(--lg-text-high) !important;
+    font-size: 0.96rem !important;
+    transition: var(--lg-transition-fast) !important;
+}
+
+.stTextArea textarea:focus, .stTextInput input:focus {
+    border: var(--lg-border-cyan-glow) !important;
+    box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.20) !important;
+}
+
+/* Bảng dữ liệu kính mờ (Dataframe) */
+[data-testid="stDataFrame"] {
+    background: var(--lg-glass-card) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-md) !important;
+    overflow: hidden !important;
+}
+
+/* Thanh tiến trình phân phối xác suất */
+.stProgress > div > div > div > div {
+    background: linear-gradient(90deg, #06B6D4 0%, #3B82F6 100%) !important;
+    border-radius: var(--lg-radius-full) !important;
+}
+
+/* =====================================================================
+   SHIMMER LOADING ANIMATION & REDUCED MOTION ACCESSIBILITY
+   ===================================================================== */
+@keyframes liquidShimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.liquid-skeleton {
+    background: linear-gradient(90deg, rgba(30, 41, 59, 0.5) 25%, rgba(51, 65, 85, 0.7) 50%, rgba(30, 41, 59, 0.5) 75%) !important;
+    background-size: 200% 100% !important;
+    animation: liquidShimmer 1.8s infinite !important;
+    border-radius: var(--lg-radius-md) !important;
+    min-height: 24px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* =====================================================================
+   EXECUTIVE DASHBOARD & PLOTLY GLASS CONTAINERS
+   ===================================================================== */
+[data-testid="stPlotlyChart"] {
+    background: var(--lg-glass-card) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    -webkit-backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-lg) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    padding: 12px 16px !important;
+    margin-bottom: 18px !important;
+    transition: var(--lg-transition-smooth) !important;
+}
+
+[data-testid="stPlotlyChart"]:hover {
+    border: var(--lg-border-cyan-glow) !important;
+    box-shadow: var(--lg-shadow-glow-cyan) !important;
+}
+
+.glass-dashboard-section {
+    background: var(--lg-glass-card) !important;
+    backdrop-filter: var(--lg-blur-base) !important;
+    -webkit-backdrop-filter: var(--lg-blur-base) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-lg) !important;
+    box-shadow: var(--lg-shadow-card) !important;
+    padding: 24px !important;
+    margin-bottom: 24px !important;
+    transition: var(--lg-transition-smooth) !important;
+}
+
+.glass-dashboard-section:hover {
+    border: var(--lg-border-cyan-glow) !important;
+    box-shadow: var(--lg-shadow-glow-cyan) !important;
+}
+
+.glass-insight-box {
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 41, 59, 0.78) 100%) !important;
+    border: var(--lg-border-subtle) !important;
+    border-left: 5px solid #06B6D4 !important;
+    border-radius: var(--lg-radius-md) !important;
+    padding: 18px 22px !important;
+    margin-top: 16px !important;
+    line-height: 1.65 !important;
+    color: var(--lg-text-high) !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+}
+
+.glass-insight-box strong {
+    color: #38BDF8 !important;
+}
+
+.glass-table-wrapper {
+    background: var(--lg-glass-deep) !important;
+    border: var(--lg-border-subtle) !important;
+    border-radius: var(--lg-radius-md) !important;
+    overflow-x: auto !important;
+    box-shadow: var(--lg-shadow-card) !important;
+}
+
+.glass-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    color: var(--lg-text-high) !important;
+    font-size: 0.93rem !important;
+}
+
+.glass-table th {
+    background: rgba(30, 41, 59, 0.85) !important;
+    color: #94A3B8 !important;
+    padding: 13px 16px !important;
+    text-align: left !important;
+    font-weight: 700 !important;
+    font-size: 0.82rem !important;
+    text-transform: uppercase !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    letter-spacing: 0.04em !important;
+}
+
+.glass-table td {
+    padding: 13px 16px !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+    vertical-align: middle !important;
+    font-variant-numeric: tabular-nums !important;
+}
+
+.glass-table tr:hover {
+    background: rgba(51, 65, 85, 0.45) !important;
+}
+
+/* =====================================================================
+   RESPONSIVE LAYOUT & MOBILE VIEWPORT ADAPTATIONS
+   Breakpoints: <= 1024px (Tablet), <= 768px (Mobile Landscape), <= 480px (Mobile Portrait)
+   ===================================================================== */
+
+/* 1. TABLET BREAKPOINT (<= 1024px) */
+@media screen and (max-width: 1024px) {
+    .main-title {
+        font-size: 2.0rem !important;
+    }
+
+    .liquid-metric-val, .metric-val {
+        font-size: 1.85rem !important;
+    }
+
+    .liquid-glass-card {
+        padding: 20px !important;
+    }
+
+    .lifecycle-stepper {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    [data-testid="stPlotlyChart"] {
+        padding: 10px 12px !important;
+    }
+}
+
+/* 2. MOBILE LANDSCAPE & TABLET PORTRAIT (<= 768px) */
+@media screen and (max-width: 768px) {
+    .main-title {
+        font-size: 1.65rem !important;
+        letter-spacing: -0.015em !important;
+    }
+
+    .sub-title {
+        font-size: 0.92rem !important;
+        margin-bottom: 1.0rem !important;
+    }
+
+    .liquid-glass-card, .glass-dashboard-section, .bento-section-header, .bento-panel {
+        padding: 16px 14px !important;
+        border-radius: var(--lg-radius-md) !important;
+    }
+
+    .aurora-command-bar {
+        padding: 12px 14px !important;
+    }
+
+    .liquid-metric-card, .metric-card {
+        padding: 14px 12px !important;
+    }
+
+    .liquid-metric-val, .metric-val {
+        font-size: 1.55rem !important;
+        letter-spacing: -0.02em !important;
+    }
+
+    .stTabs [data-baseweb="tab-list"] {
+        display: flex !important;
+        overflow-x: auto !important;
+        white-space: nowrap !important;
+        flex-wrap: nowrap !important;
+        -webkit-overflow-scrolling: touch !important;
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        padding: 4px 6px !important;
+        border-radius: var(--lg-radius-lg) !important;
+        gap: 4px !important;
+    }
+
+    .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {
+        display: none !important;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        flex-shrink: 0 !important;
+        font-size: 0.88rem !important;
+        padding: 8px 14px !important;
+        min-height: var(--lg-touch-min-height) !important;
+    }
+
+    .stButton button {
+        width: 100% !important;
+        min-height: 46px !important;
+        font-size: 0.95rem !important;
+        touch-action: manipulation !important;
+    }
+
+    .stTextArea textarea, .stTextInput input, .stSelectbox div[data-baseweb="select"] {
+        font-size: 16px !important;
+        min-height: var(--lg-touch-min-height) !important;
+    }
+
+    .glass-table-wrapper {
+        -webkit-overflow-scrolling: touch !important;
+        margin-bottom: 12px !important;
+    }
+
+    .glass-table th, .glass-table td {
+        padding: 10px 12px !important;
+        font-size: 0.85rem !important;
+    }
+
+    .urgent-banner, .liquid-urgent-banner {
+        padding: 14px 16px !important;
+        font-size: 0.9rem !important;
+    }
+
+    .liquid-recommendation-card {
+        padding: 14px 16px !important;
+    }
+
+    .lifecycle-stepper {
+        grid-template-columns: 1fr;
+    }
+
+    [data-testid="stPlotlyChart"] {
+        padding: 8px 10px !important;
+        border-radius: var(--lg-radius-md) !important;
+    }
+}
+
+/* 3. MOBILE PORTRAIT (<= 480px) */
+@media screen and (max-width: 480px) {
+    .main-title {
+        font-size: 1.4rem !important;
+    }
+
+    .sub-title {
+        font-size: 0.85rem !important;
+    }
+
+    .liquid-glass-card, .glass-dashboard-section {
+        padding: 12px 10px !important;
+    }
+
+    .liquid-metric-val, .metric-val {
+        font-size: 1.35rem !important;
+    }
+
+    .stTabs [data-baseweb="tab"] {
+        font-size: 0.82rem !important;
+        padding: 6px 12px !important;
+    }
+
+    .glass-insight-box {
+        padding: 14px 14px !important;
+        font-size: 0.88rem !important;
+    }
+
+    .glass-table th, .glass-table td {
+        padding: 8px 10px !important;
+        font-size: 0.8rem !important;
+    }
+}

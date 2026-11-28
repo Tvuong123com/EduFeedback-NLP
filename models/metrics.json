@@ -1,0 +1,93 @@
+{
+  "timestamp": "2026-11-07 11:37:56",
+  "sentiment_metrics": {
+    "task": "sentiment",
+    "classifier_type": "calibrated_linearsvc",
+    "train_time_sec": 1.05,
+    "val_accuracy": 0.9128,
+    "val_macro_f1": 0.715,
+    "test_accuracy": 0.8942,
+    "test_macro_f1": 0.6835,
+    "classification_report": {
+      "Tiêu cực": {
+        "precision": 0.871280724450194,
+        "recall": 0.9559971611071683,
+        "f1-score": 0.9116751269035533,
+        "support": 1409.0
+      },
+      "Trung lập": {
+        "precision": 0.6285714285714286,
+        "recall": 0.1317365269461078,
+        "f1-score": 0.21782178217821782,
+        "support": 167.0
+      },
+      "Tích cực": {
+        "precision": 0.922397476340694,
+        "recall": 0.919496855345912,
+        "f1-score": 0.9209448818897638,
+        "support": 1590.0
+      },
+      "accuracy": 0.894188250157928,
+      "macro avg": {
+        "precision": 0.8074165431207723,
+        "recall": 0.6690768477997292,
+        "f1-score": 0.6834805969905117,
+        "support": 3166.0
+      },
+      "weighted avg": {
+        "precision": 0.8841497020541552,
+        "recall": 0.894188250157928,
+        "f1-score": 0.8797311603397326,
+        "support": 3166.0
+      }
+    }
+  },
+  "topic_metrics": {
+    "task": "topic",
+    "classifier_type": "calibrated_linearsvc",
+    "train_time_sec": 0.76,
+    "val_accuracy": 0.8737,
+    "val_macro_f1": 0.7332,
+    "test_accuracy": 0.8689,
+    "test_macro_f1": 0.727,
+    "classification_report": {
+      "Giảng viên": {
+        "precision": 0.9019039735099338,
+        "recall": 0.951528384279476,
+        "f1-score": 0.9260518487037824,
+        "support": 2290.0
+      },
+      "Chương trình": {
+        "precision": 0.7271095152603232,
+        "recall": 0.708041958041958,
+        "f1-score": 0.7174490699734278,
+        "support": 572.0
+      },
+      "Cơ sở vật chất": {
+        "precision": 0.9420289855072463,
+        "recall": 0.896551724137931,
+        "f1-score": 0.9187279151943463,
+        "support": 145.0
+      },
+      "Khác": {
+        "precision": 0.6727272727272727,
+        "recall": 0.23270440251572327,
+        "f1-score": 0.34579439252336447,
+        "support": 159.0
+      },
+      "accuracy": 0.8689197725837018,
+      "macro avg": {
+        "precision": 0.810942436751194,
+        "recall": 0.6972066172437721,
+        "f1-score": 0.7270058065987303,
+        "support": 3166.0
+      },
+      "weighted avg": {
+        "precision": 0.8606521103375996,
+        "recall": 0.8689197725837018,
+        "f1-score": 0.8588870681209277,
+        "support": 3166.0
+      }
+    }
+  }
+}

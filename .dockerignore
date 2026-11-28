@@ -1,0 +1,76 @@
+# =====================================================================
+# EDUFEEDBACK AI - DOCKERIGNORE CONFIGURATION
+# Chuẩn tuân thủ: docker-expert (Tối ưu Build Context & Bảo mật Container)
+# =====================================================================
+
+# Version Control
+.git
+.gitignore
+.gitattributes
+
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environments
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+htmlcov/
+
+# Static Analysis & Linters
+.mypy_cache/
+.ruff_cache/
+.tox/
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Project-specific internal tooling
+.my-office/
+.agent/
+.codegraph/
+graphify-out/
+*.log
+tmp/
+temp/

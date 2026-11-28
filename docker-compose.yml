@@ -1,0 +1,97 @@
+# =====================================================================
+# EDUFEEDBACK AI - DOCKER COMPOSE ORCHESTRATION
+# Chuẩn tuân thủ: docker-expert (Service dependencies, Healthchecks & Persistent Volumes)
+# =====================================================================
+
+version: '3.8'
+
+services:
+  # -------------------------------------------------------------------
+  # DỊCH VỤ 1: FASTAPI BACKEND MICROSERVICE
+  # -------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: edufeedback-api
+    command: ["api"]
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=sqlite:////app/data/edufeedback.db
+    volumes:
+      - edufeedback_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - edufeedback_net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+  # -------------------------------------------------------------------
+  # DỊCH VỤ 2: STREAMLIT LIQUID GLASS WEB DASHBOARD
+  # -------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: edufeedback-web
+    command: ["web"]
+    restart: unless-stopped
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_HEADLESS=true
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+      - DATABASE_URL=sqlite:////app/data/edufeedback.db
+      - API_URL=http://api:8000
+    volumes:
+      - edufeedback_data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    networks:
+      - edufeedback_net
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1024M
+        reservations:
+          cpus: '0.25'
+          memory: 256M
+
+# ---------------------------------------------------------------------
+# LƯU TRỮ BỀN VỮNG & MẠNG NỘI BỘ
+# ---------------------------------------------------------------------
+volumes:
+  edufeedback_data:
+    name: edufeedback_data
+    driver: local
+
+networks:
+  edufeedback_net:
+    name: edufeedback_net
+    driver: bridge

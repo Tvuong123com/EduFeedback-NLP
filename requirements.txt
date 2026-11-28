@@ -1,0 +1,29 @@
+# EduFeedback AI Dependencies
+# Tương thích 100% trên CPU (Windows / Linux / macOS)
+
+numpy>=1.24.0
+pandas>=2.0.0
+scikit-learn>=1.3.0
+joblib>=1.3.0
+requests>=2.28.0
+openpyxl>=3.1.0
+
+# Xử lý ngôn ngữ tự nhiên tiếng Việt
+pyvi>=0.1.1
+underthesea>=9.5.0
+regex>=2023.0.0
+
+# Giao diện Web & Trực quan hóa dữ liệu
+streamlit>=1.30.0
+plotly>=5.18.0
+reportlab>=4.0.0
+
+# REST API Backend (FastAPI Microservice)
+fastapi>=0.100.0
+uvicorn>=0.22.0
+
+# Cơ sở dữ liệu quan hệ & ORM (Data Persistence)
+sqlalchemy>=2.0.0
+
+# Kiểm thử (QA & Testing)
+pytest>=7.4.0
