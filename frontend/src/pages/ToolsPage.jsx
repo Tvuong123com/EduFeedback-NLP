@@ -36,6 +36,21 @@ export default function ToolsPage({ isMockMode }) {
 
   // AUN-QA Checklist persisted in localStorage
   const [checklist, setChecklist] = useState(() => storage.getChecklist(DEFAULT_AUN_ITEMS));
+  const [exportingFmt, setExportingFmt] = useState('');
+  const [exportNotice, setExportNotice] = useState(null);
+
+  const handleExportDownload = async (fmt) => {
+    setExportingFmt(fmt);
+    setExportNotice(null);
+    try {
+      const info = await api.downloadReport(fmt);
+      setExportNotice({ type: 'ok', text: `Đã xuất và tải xuống tệp ${info.filename} (${(info.size / 1024).toFixed(1)} KB).` });
+    } catch (err) {
+      setExportNotice({ type: 'err', text: err.message || `Không thể xuất tệp .${fmt.toUpperCase()}.` });
+    } finally {
+      setExportingFmt('');
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -310,55 +325,67 @@ export default function ToolsPage({ isMockMode }) {
             </div>
           </div>
         ) : (
-          <div className="bento-grid">
-            {[
-              {
-                fmt: 'xlsx',
-                title: 'Báo cáo Quản trị ĐBCL Excel 4-Sheet (.xlsx)',
-                desc: 'Bao gồm Sheet Tổng quan KPI, Bảng xếp hạng Khoa Edu-NPS, Danh sách Phiếu SLA khẩn và Dữ liệu chi tiết.',
-                icon: FileSpreadsheet,
-                badge: 'Khuyên dùng cho Họp Giao ban',
-              },
-              {
-                fmt: 'pdf',
-                title: 'Tóm tắt Điều hành Ban Giám hiệu (.pdf)',
-                desc: 'Bản in chuẩn A4 trình bày chỉ số hài lòng toàn trường, phân bố chủ đề và danh sách khuyến nghị ưu tiên.',
-                icon: FileText,
-                badge: 'Chuẩn Trình ký A4',
-              },
-              {
-                fmt: 'csv',
-                title: 'Dữ liệu Thô Chuẩn UTF-8-BOM (.csv)',
-                desc: 'Tệp dữ liệu phẳng tương thích trực tiếp với PowerBI, Tableau, SPSS và Microsoft Excel tiếng Việt.',
-                icon: Download,
-                badge: 'Phân tích BI / Thống kê',
-              },
-            ].map((card) => {
-              const Icon = card.icon;
-              return (
-                <div key={card.fmt} className="bento-card bento-span-4">
-                  <div className="bento-card-header">
-                    <div className="bento-icon-tile">
-                      <Icon size={20} />
+          <>
+            {exportNotice ? (
+              <div
+                className={`pill-badge ${exportNotice.type === 'ok' ? 'pos' : 'neg'}`}
+                style={{ padding: '10px 14px', fontSize: 13, marginBottom: 12, display: 'inline-flex' }}
+              >
+                {exportNotice.text}
+              </div>
+            ) : null}
+            <div className="bento-grid">
+              {[
+                {
+                  fmt: 'xlsx',
+                  title: 'Báo cáo Quản trị ĐBCL Excel 4-Sheet (.xlsx)',
+                  desc: 'Bao gồm 4 Sheet: Danh sách chi tiết kèm Khoa/Môn/GV & Phiếu SLA, Thống kê Cảm xúc Edu-NPS, Phân bố Chủ đề và Điểm nóng Sự cố.',
+                  icon: FileSpreadsheet,
+                  badge: 'Khuyên dùng cho Họp Giao ban',
+                },
+                {
+                  fmt: 'pdf',
+                  title: 'Tóm tắt Điều hành Ban Giám hiệu (.pdf)',
+                  desc: 'Bản in chuẩn A4 nhúng font tiếng Việt Unicode, trình bày 4 KPI toàn trường, phân bố chủ đề, phiếu khẩn và khuyến nghị.',
+                  icon: FileText,
+                  badge: 'Chuẩn Trình ký A4',
+                },
+                {
+                  fmt: 'csv',
+                  title: 'Dữ liệu Thô Chuẩn UTF-8-BOM (.csv)',
+                  desc: 'Tệp dữ liệu phẳng chuẩn UTF-8-SIG tương thích trực tiếp với PowerBI, Tableau, SPSS và Microsoft Excel tiếng Việt.',
+                  icon: Download,
+                  badge: 'Phân tích BI / Thống kê',
+                },
+              ].map((card) => {
+                const Icon = card.icon;
+                const isBusy = exportingFmt === card.fmt;
+                return (
+                  <div key={card.fmt} className="bento-card bento-span-4">
+                    <div className="bento-card-header">
+                      <div className="bento-icon-tile">
+                        <Icon size={20} />
+                      </div>
+                      <span className="pill-badge info">{card.badge}</span>
                     </div>
-                    <span className="pill-badge info">{card.badge}</span>
+                    <h2 className="bento-title">{card.title}</h2>
+                    <p className="bento-desc" style={{ flex: 1 }}>
+                      {card.desc}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      disabled={Boolean(exportingFmt)}
+                      onClick={() => handleExportDownload(card.fmt)}
+                    >
+                      <Download size={15} />
+                      <span>{isBusy ? `Đang xuất .${card.fmt.toUpperCase()}...` : `Tải tệp .${card.fmt.toUpperCase()}`}</span>
+                    </button>
                   </div>
-                  <h2 className="bento-title">{card.title}</h2>
-                  <p className="bento-desc" style={{ flex: 1 }}>
-                    {card.desc}
-                  </p>
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => window.open(api.getExportUrl(card.fmt), '_blank', 'noopener')}
-                  >
-                    <Download size={15} />
-                    <span>Tải tệp .{card.fmt.toUpperCase()}</span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>

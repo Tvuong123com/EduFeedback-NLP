@@ -47,6 +47,43 @@ export const api = {
     return `${API_BASE}/api/export/${fmt}`;
   },
 
+  async downloadReport(fmt) {
+    const cleanFmt = String(fmt || 'csv').toLowerCase();
+    const res = await fetch(`${API_BASE}/api/export/${cleanFmt}`, {
+      method: 'GET',
+      headers: { Accept: '*/*' },
+    });
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const errJson = await res.json();
+        detail = errJson?.detail || detail;
+      } catch {
+        // ignore non-json body
+      }
+      throw new ApiError(`Xuất báo cáo .${cleanFmt.toUpperCase()} thất bại (${detail}). Hãy đảm bảo Backend đang chạy ở cổng 8000.`, res.status);
+    }
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType.includes('text/html')) {
+      throw new ApiError('Máy chủ trả về trang HTML thay vì tệp báo cáo. Vui lòng bật Backend FastAPI (cổng 8000).', 502);
+    }
+    const disp = res.headers.get('content-disposition') || '';
+    const match = disp.match(/filename="?([^";]+)"?/i);
+    const fallbackName = `EduFeedback_Report_${Date.now()}.${cleanFmt}`;
+    const filename = match?.[1] || fallbackName;
+
+    const blob = await res.blob();
+    const blobUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 3000);
+    return { filename, size: blob.size };
+  },
+
   async checkHealth() {
     try {
       const data = await requestJson('/health');
@@ -388,12 +425,31 @@ export const api = {
       return {
         job_id: jobId,
         status: 'completed',
-        total_items: 20,
-        processed_items: 20,
+        total_items: 3,
+        processed_items: 3,
         progress_pct: 100,
-        urgent_count: 3,
+        urgent_count: 1,
+        sentiment_summary: { 'Tích cực': 1, 'Trung lập': 1, 'Tiêu cực': 1 },
       };
     }
     return requestJson(`/api/batch/status/${jobId}`);
+  },
+
+  async getBatchResult(jobId, isMock = false) {
+    if (isMock) {
+      return {
+        job_id: jobId,
+        status: 'completed',
+        total_items: 3,
+        urgent_count: 1,
+        sentiment_summary: { 'Tích cực': 1, 'Trung lập': 1, 'Tiêu cực': 1 },
+        results: [
+          { original_text: 'Giảng viên dạy dễ hiểu, ví dụ thực tế sinh động', sentiment_label: 'Tích cực', topic_label: 'Giảng viên', is_urgent: false },
+          { original_text: 'Máy chiếu phòng B102 bị mờ và chập cáp HDMI', sentiment_label: 'Tiêu cực', topic_label: 'Cơ sở vật chất', is_urgent: true },
+          { original_text: 'Chương trình học cập nhật tốt nhưng bài tập cuối kỳ hơi nặng', sentiment_label: 'Trung lập', topic_label: 'Chương trình', is_urgent: false },
+        ],
+      };
+    }
+    return requestJson(`/api/batch/result/${jobId}`);
   },
 };

@@ -1750,26 +1750,62 @@ def download_executive_report(fmt: str, db: Session = Depends(get_db)):
     if fmt_clean not in ("xlsx", "pdf", "csv"):
         raise HTTPException(status_code=400, detail="Định dạng xuất chỉ hỗ trợ: xlsx, pdf, csv.")
 
-    fbs = get_feedbacks(db, limit=2000)
+    from sqlalchemy.orm import selectinload
+
+    stmt = (
+        select(Feedback)
+        .options(
+            selectinload(Feedback.action_ticket),
+            selectinload(Feedback.class_section).selectinload(ClassSection.course).selectinload(Course.department).selectinload(Department.faculty),
+            selectinload(Feedback.class_section).selectinload(ClassSection.lecturer),
+        )
+        .order_by(desc(Feedback.created_at), desc(Feedback.id))
+        .limit(2000)
+    )
+    fbs = list(db.scalars(stmt).all())
     stats = get_feedback_statistics(db)
-    rows = [
-        {
-            "id": f.id,
-            "sentence": f.raw_text,
-            "processed_sentence": f.cleaned_text,
-            "sentiment_id": f.sentiment_id,
-            "sentiment_label": f.sentiment_label,
-            "sentiment_confidence": f.sentiment_confidence,
-            "topic_id": f.topic_id,
-            "topic_label": f.topic_label,
-            "topic_confidence": f.topic_confidence,
-            "is_urgent": f.is_urgent,
-            "urgent_reason": f.urgent_reason or "",
-        }
-        for f in fbs
-    ]
+    rows = []
+    for f in fbs:
+        cs = f.class_section
+        course_obj = cs.course if cs else None
+        lec_obj = cs.lecturer if cs else None
+        fac_obj = course_obj.department.faculty if (course_obj and course_obj.department) else None
+        tk = f.action_ticket
+        rows.append(
+            {
+                "id": f.id,
+                "tracking_code": f"#FB-{f.id:04d}",
+                "faculty_name": f"[{fac_obj.code}] {fac_obj.name}" if fac_obj else "Toàn trường",
+                "course_name": f"{course_obj.course_code} - {course_obj.course_name}" if course_obj else "Khảo sát chung",
+                "lecturer_name": lec_obj.full_name if lec_obj else "Chưa gắn GV",
+                "campaign_code": f.campaign_code or "",
+                "sentence": f.raw_text,
+                "processed_sentence": f.cleaned_text,
+                "sentiment_id": f.sentiment_id,
+                "sentiment_label": f.sentiment_label,
+                "sentiment_confidence": round(float(f.sentiment_confidence or 0.0), 4),
+                "topic_id": f.topic_id,
+                "topic_label": f.topic_label,
+                "topic_confidence": round(float(f.topic_confidence or 0.0), 4),
+                "is_urgent": bool(f.is_urgent),
+                "urgent_reason": f.urgent_reason or "",
+                "upvote_count": int(f.upvote_count or 0),
+                "ticket_code": f"#TICK-{tk.id:04d}" if tk else "",
+                "ticket_priority": tk.priority if tk else "",
+                "ticket_status": tk.status if tk else "",
+                "assigned_department": tk.assigned_department if tk else "",
+                "official_response": (tk.official_response or "") if tk else "",
+                "created_at": f.created_at.strftime("%Y-%m-%d %H:%M") if f.created_at else "",
+            }
+        )
     df = pd.DataFrame(rows) if rows else pd.DataFrame([
         {
+            "id": 1,
+            "tracking_code": "#FB-0001",
+            "faculty_name": "Toàn trường",
+            "course_name": "Khảo sát chung",
+            "lecturer_name": "Chưa gắn GV",
+            "campaign_code": "",
             "sentence": "Thầy cô giảng dạy nhiệt tình.",
             "processed_sentence": "thầy_cô giảng_dạy nhiệt_tình",
             "sentiment_label": "Tích cực",
@@ -1778,30 +1814,47 @@ def download_executive_report(fmt: str, db: Session = Depends(get_db)):
             "topic_confidence": 0.92,
             "is_urgent": False,
             "urgent_reason": "",
+            "upvote_count": 0,
+            "ticket_code": "",
+            "ticket_priority": "",
+            "ticket_status": "",
+            "assigned_department": "",
+            "official_response": "",
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
         }
     ])
 
     ts = datetime.now().strftime("%Y%m%d_%H%M")
+    expose_hdr = "Content-Disposition"
     if fmt_clean == "xlsx":
         content = generate_multi_sheet_excel(df, stats)
         return Response(
             content=content,
             media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-            headers={"Content-Disposition": f'attachment; filename="EduFeedback_BaoCao_{ts}.xlsx"'},
+            headers={
+                "Content-Disposition": f'attachment; filename="EduFeedback_BaoCao_{ts}.xlsx"',
+                "Access-Control-Expose-Headers": expose_hdr,
+            },
         )
     elif fmt_clean == "pdf":
         content = generate_executive_pdf_report(df, stats)
         return Response(
             content=content,
             media_type="application/pdf",
-            headers={"Content-Disposition": f'attachment; filename="EduFeedback_Executive_{ts}.pdf"'},
+            headers={
+                "Content-Disposition": f'attachment; filename="EduFeedback_Executive_{ts}.pdf"',
+                "Access-Control-Expose-Headers": expose_hdr,
+            },
         )
     else:
         content = generate_utf8_sig_csv(df)
         return Response(
             content=content,
             media_type="text/csv; charset=utf-8",
-            headers={"Content-Disposition": f'attachment; filename="EduFeedback_Data_{ts}.csv"'},
+            headers={
+                "Content-Disposition": f'attachment; filename="EduFeedback_Data_{ts}.csv"',
+                "Access-Control-Expose-Headers": expose_hdr,
+            },
         )
 
 

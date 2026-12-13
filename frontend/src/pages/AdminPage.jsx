@@ -53,6 +53,7 @@ export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
 
   // Batch CSV Upload
   const [batchJob, setBatchJob] = useState(null);
+  const [batchDetails, setBatchDetails] = useState(null);
   const [uploading, setUploading] = useState(false);
 
   const loadWorkspace = async () => {
@@ -127,25 +128,34 @@ export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setBatchDetails(null);
     try {
       const job = await api.uploadBatchFile(file, true, isMockMode);
       setBatchJob({ ...job, progress_pct: job.status === 'completed' ? 100 : 25 });
-      if (!isMockMode && job.job_id) {
+      if (isMockMode) {
+        const mockRes = await api.getBatchResult(job.job_id, true);
+        setBatchDetails(mockRes);
+      } else if (job.job_id) {
         const poll = setInterval(async () => {
           try {
             const st = await api.getBatchStatus(job.job_id, false);
             setBatchJob(st);
             if (st.status === 'completed' || st.status === 'failed') {
               clearInterval(poll);
+              if (st.status === 'completed') {
+                const detailRes = await api.getBatchResult(job.job_id, false).catch(() => null);
+                if (detailRes) setBatchDetails(detailRes);
+              }
               loadWorkspace();
             }
           } catch {
             clearInterval(poll);
           }
-        }, 1200);
+        }, 1000);
       }
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -439,16 +449,79 @@ export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
             </label>
 
             {batchJob ? (
-              <div style={{ padding: 16, borderRadius: 14, background: 'var(--color-status-success-bg)', border: '1px solid var(--color-status-success-border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                  <strong>
-                    Tiến trình Lô #{batchJob.job_id} — Trạng thái: {batchJob.status.toUpperCase()}
-                  </strong>
-                  <span>{batchJob.progress_pct ?? 100}%</span>
+              <div style={{ padding: 16, borderRadius: 14, background: 'var(--color-status-success-bg)', border: '1px solid var(--color-status-success-border)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
+                    <strong>
+                      Tiến trình Lô #{batchJob.job_id} — Trạng thái: {batchJob.status.toUpperCase()}
+                    </strong>
+                    <span>{Math.round(batchJob.progress_pct ?? 100)}%</span>
+                  </div>
+                  <div className="meter-bar-track">
+                    <div className="meter-bar-fill" style={{ width: `${batchJob.progress_pct ?? 100}%` }} />
+                  </div>
                 </div>
-                <div className="meter-bar-track">
-                  <div className="meter-bar-fill" style={{ width: `${batchJob.progress_pct ?? 100}%` }} />
-                </div>
+
+                {batchJob.status === 'completed' ? (
+                  <>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', fontSize: 12.5 }}>
+                      <span className="pill-badge info">
+                        Đã lưu CSDL: {batchDetails?.total_items ?? batchJob.processed_items ?? batchJob.total_items ?? 0} phản hồi
+                      </span>
+                      <span className="pill-badge pos">
+                        Tích cực: {(batchDetails?.sentiment_summary || batchJob.sentiment_summary)?.['Tích cực'] ?? 0}
+                      </span>
+                      <span className="pill-badge neu">
+                        Trung lập: {(batchDetails?.sentiment_summary || batchJob.sentiment_summary)?.['Trung lập'] ?? 0}
+                      </span>
+                      <span className="pill-badge neg">
+                        Tiêu cực: {(batchDetails?.sentiment_summary || batchJob.sentiment_summary)?.['Tiêu cực'] ?? 0} • Khẩn SLA: {batchDetails?.urgent_count ?? batchJob.urgent_count ?? 0}
+                      </span>
+                    </div>
+
+                    {batchDetails?.results?.length > 0 ? (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--color-text-secondary)' }}>
+                          Xem nhanh kết quả phân loại vừa nạp (tối đa 5 dòng đầu):
+                        </div>
+                        {batchDetails.results.slice(0, 5).map((r, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              padding: '8px 12px',
+                              borderRadius: 10,
+                              background: 'var(--glass-pill)',
+                              border: '1px solid var(--color-border-subtle)',
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              gap: 10,
+                              flexWrap: 'wrap',
+                              fontSize: 12.5,
+                            }}
+                          >
+                            <span style={{ flex: 1, minWidth: 200 }}>{r.original_text}</span>
+                            <span style={{ display: 'flex', gap: 6 }}>
+                              <span className="pill-badge info">{r.topic_label}</span>
+                              <span className={`pill-badge ${r.sentiment_label === 'Tích cực' ? 'pos' : r.sentiment_label === 'Tiêu cực' ? 'neg' : 'neu'}`}>
+                                {r.sentiment_label}
+                              </span>
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <button type="button" className="btn-primary" onClick={() => setActiveTab('kanban')}>
+                        <Kanban size={14} />
+                        <span>Xem Phiếu Sự cố Mới trên Kanban SLA</span>
+                      </button>
+                      <button type="button" className="btn-secondary" onClick={() => api.downloadReport('xlsx')}>
+                        <span>Tải Báo cáo Tổng hợp (.XLSX)</span>
+                      </button>
+                    </div>
+                  </>
+                ) : null}
               </div>
             ) : null}
           </div>

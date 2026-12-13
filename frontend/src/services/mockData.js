@@ -161,8 +161,11 @@ export function mockExplainFeedback(text) {
   const aspects = clauses.map((c) => {
     const cl = c.toLowerCase();
     const cFac = /máy chiếu|điều hòa|wifi|phòng|ổ điện/.test(cl);
-    const cNeg = /mờ|hỏng|nóng|quá tải|nhanh|tệ|chập/.test(cl);
-    const cTid = cFac ? 2 : /chương trình|lý thuyết/.test(cl) ? 1 : 0;
+    const hasNegation = /\b(?:không|ko|chẳng|chưa|không hề)\s+(?:chậm|mờ|hỏng|lan man|hời hợt|khó hiểu)/.test(cl);
+    const cNeg =
+      !hasNegation &&
+      /mờ|hỏng|nóng|quá tải|nhanh quá|chậm|chậm chạp|lề mề|hời hợt|lan man|rời rạc|qua loa|dài dòng|khó hiểu|buồn ngủ|nhàm chán|tệ|chập|đi trễ/.test(cl);
+    const cTid = cFac ? 2 : /chương trình|lý thuyết|bài tập/.test(cl) ? 1 : 0;
     const cSid = cNeg ? 0 : 2;
     return {
       clause_text: c.trim(),
@@ -170,7 +173,7 @@ export function mockExplainFeedback(text) {
       topic_label: topicMap[cTid],
       sentiment_id: cSid,
       sentiment_label: sentMap[cSid],
-      confidence: 0.94,
+      confidence: cNeg ? 0.86 : 0.94,
       is_urgent: cSid === 0 && (cTid === 0 || cTid === 2),
       recommended_action:
         cSid === 0

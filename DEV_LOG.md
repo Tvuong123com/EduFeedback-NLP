@@ -819,3 +819,50 @@ Nhật ký thực thi và chuyển giao kỹ thuật theo chuẩn Rule 8.
   - `frontend/vite.config.js` & `frontend/package.json`: Bổ sung `host: '0.0.0.0'` đảm bảo tương thích đồng thời IPv4 (`127.0.0.1`) và IPv6 (`localhost`) trên Windows.
   - `start_app.bat`: Khởi động máy chủ hợp nhất tại `http://127.0.0.1:8000` và tự mở trình duyệt sau 3 giây.
   - `.gitignore` & `README.md`: Chuẩn hóa loại trừ `node_modules`/tệp tạm, giữ sẵn `frontend/dist` để chạy ngay sau khi clone và viết mới toàn bộ tài liệu `README.md` phiên bản v4.0.
+
+
+---
+
+## [2026-12-10] - Khôi Phục Cụm Dịch Vụ Docker Desktop, Khắc Phục Lỗi CRLF Entrypoint Trên Windows & Đóng Gói `frontend/dist`
+
+- **Người thực hiện:** Antigravity Engineer
+- **Tên Task & Phase:** [DevOps / Docker Runtime] Kiểm tra, tải lại cụm dịch vụ và volume dữ liệu trên Docker Desktop.
+- **File tạo / sửa đổi:**
+  - `Dockerfile`: Bổ sung `COPY --chown=appuser:appgroup frontend/dist/ ./frontend/dist/` để phục vụ giao diện React SPA trực tiếp trên cổng `8000` bên trong container, đồng thời thêm `sed -i 's/\r$//' /app/docker-entrypoint.sh` ngăn lỗi `exec /app/docker-entrypoint.sh: no such file or directory` khi clone mã nguồn trên Windows (`CRLF`).
+  - `.dockerignore`: Bổ sung ngoại lệ `!frontend/dist/` và `!frontend/dist/**` để đưa bản biên dịch giao diện vào build context.
+  - `docker-entrypoint.sh`: Chuẩn hóa định dạng xuống dòng `LF`.
+- **Lệnh Kiểm thử Đã Chạy & Kết quả:**
+  - `docker compose up -d --build`: Xây dựng thành công 2 image `edufeedback-nlp-api`, `edufeedback-nlp-web`, khởi tạo volume `edufeedback_data` (169 feedbacks, 175 tickets, 7 QR campaigns, 61 faculties) và cả 2 container đều đạt trạng thái `healthy`.
+  - `GET http://127.0.0.1:8000/health` & `POST http://127.0.0.1:5173/api/admin/login`: Trả về `200 OK`, kết nối thông suốt giữa giao diện Vite (`:5173`), cổng hợp nhất FastAPI (`:8000`) và giao diện Streamlit (`:8501`).
+
+
+---
+
+## [2026-12-10] - Khắc Phục Lỗi Xuất Báo Cáo (.PDF / .XLSX / .CSV), Hiệu Chỉnh Cảm Xúc Mệnh Đề Từ Láy Phê Bình & Hoàn Thiện Luồng Kết Quả Nhập Lô
+
+- **Người thực hiện:** Antigravity Engineer
+- **Tên Task & Phase:** [Bugfix & QA Polish v4.0] Xử lý lỗi font/XML khi xuất PDF trong Docker, chuẩn hóa Excel 4-Sheet & CSV UTF-8-SIG, hiệu chỉnh phân loại mệnh đề phê bình OOV và bổ sung bảng tóm tắt sau khi nhập lô CSV/XLSX.
+- **File tạo / sửa đổi:**
+  - `Dockerfile`: Cài đặt thêm `fonts-dejavu-core` ở tầng `runtime` để cung cấp font TrueType tiếng Việt `DejaVuSans.ttf` / `DejaVuSans-Bold.ttf` cho ReportLab trong container.
+  - `src/ui/export_service.py`: Đăng ký `pdfmetrics.registerFontFamily` cho các thẻ `<b>`/`<i>`, bổ sung `_xml_escape` chặn lỗi ký tự `< > &` trong PDF, lọc ký tự điều khiển ẩn & chống lỗi công thức `=` trong Excel, cố định single-BOM `\xef\xbb\xbf` cho CSV và tinh chỉnh độ rộng cột mã phiếu PDF.
+  - `api.py`: Làm giàu dữ liệu `/api/export/{fmt}` với `Feedback.action_ticket` và phân cấp Khoa/Môn/Giảng viên (`#FB-XXXX`, `#TICK-XXXX`, trạng thái SLA, phản hồi chính thức), thêm header `Access-Control-Expose-Headers: Content-Disposition`.
+  - `src/predict.py` & `frontend/src/services/mockData.js`: Bổ sung bộ hiệu chỉnh cực tính có kiểm tra phủ định (`_find_unnegated_negative_cue`) cho các từ láy/cụm phê bình sư phạm bị OOV trong UIT-VSFC (như *"chậm chạp"*, *"lề mề"*, *"hời hợt"*, *"lan man"*, *"rời rạc"*).
+  - `src/batch_processor.py`, `frontend/src/services/api.js`, `frontend/src/pages/ToolsPage.jsx`, `frontend/src/pages/AdminPage.jsx`: Tự động sinh phiếu SLA cho các dòng khẩn khi nhập lô `save_to_db=True`; hiển thị thống kê kết quả, 5 dòng xem nhanh và nút mở Kanban/xuất Excel sau khi `COMPLETED`; chuyển nút tải báo cáo sang cơ chế `fetch` + `Blob` ổn định kèm thông báo trạng thái.
+  - `tests/test_v4_apple_spa_api.py` & `BAI-HOC.md`: Bổ sung kiểm thử tự động kiểm chứng nhúng font TrueType PDF, ký tự đặc biệt XML, cấu trúc 4-Sheet Excel, single-BOM CSV và phân loại mệnh đề đối lập.
+- **Lệnh Kiểm thử Đã Chạy & Kết quả:**
+  - `pytest tests/test_export_service.py tests/test_v4_apple_spa_api.py tests/test_docker_config.py -v`: **16/16 tests PASSED (100%)**.
+  - Kiểm tra trực quan bằng `read_file` trên tệp `verified_report.pdf` (53.1 KB) tải qua proxy `http://127.0.0.1:5173/api/export/pdf`: Tiếng Việt Unicode sắc nét, không lỗi ô vuông hay vỡ bảng.
+
+
+---
+
+## [2026-12-13] - Khắc Phục Lỗi Đè Khung Giữa Biểu Mẫu Ẩn Danh & Thẻ Kết Quả XAI Trên `/voice` Và Đồng Bộ GitHub
+
+- **Người thực hiện:** Antigravity Engineer
+- **Tên Task & Phase:** [Frontend UI/UX Bugfix & Git Sync] Khắc phục lỗi tràn cột CSS Grid trên `/voice` và đẩy các bản sửa lỗi lên `https://github.com/Tvuong123com/EduFeedback-NLP.git`.
+- **File tạo / sửa đổi:**
+  - `frontend/src/App.css`: Chuyển `.bento-grid`, `.form-grid-2`, `.form-grid-3`, `.stats-grid-4`, `.kanban-grid`, `.stepper-grid` sang `minmax(0, 1fr)`, bổ sung `min-width: 0; max-width: 100%` cho `.bento-card`, `.form-group` và `width: 100%; overflow: hidden; text-overflow: ellipsis` cho thẻ `<select>` để chuỗi tên Khoa/Chiến dịch dài từ CSDL không đẩy tràn cột trái sang dưới thẻ kính cột phải.
+  - `frontend/dist/*`: Biên dịch lại bản tĩnh sản xuất (`vite build`, `0` lỗi) và cập nhật vào container `edufeedback-api`.
+  - `BAI-HOC.md` & `DEV_LOG.md`: Ghi nhận bài học chặn lỗi `1fr` intrinsic width blowout.
+- **Lệnh Kiểm thử Đã Chạy & Kết quả:**
+  - Kiểm chứng trực quan trình duyệt trên `http://127.0.0.1:8000/voice`: Desktop `1440x900` (`leftCard.right = 712 <= rightCard.left = 728`, khoảng cách `16px`, đồng đều `632px` mỗi cột) và Mobile `390x844` (xếp dọc cách nhau `16px`, `scrollWidth <= innerWidth`, `0` lỗi Console).

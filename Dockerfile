@@ -55,10 +55,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     STREAMLIT_SERVER_ENABLE_CORS=false \
     STREAMLIT_SERVER_ENABLE_XSRF_PROTECTION=false
 
-# Cài đặt các gói phụ thuộc runtime tối thiểu (curl phục vụ HEALTHCHECK)
+# Cài đặt các gói phụ thuộc runtime tối thiểu (curl phục vụ HEALTHCHECK, fonts-dejavu-core phục vụ xuất PDF tiếng Việt Unicode)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     tzdata \
+    fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/*
 
 # Sao chép môi trường ảo hoàn chỉnh từ builder stage
@@ -78,11 +79,12 @@ RUN mkdir -p /app/data /app/models && \
 COPY --chown=appuser:appgroup app.py api.py requirements.txt sample_feedback.csv sample_feedback.xlsx ./
 COPY --chown=appuser:appgroup docker-entrypoint.sh ./
 COPY --chown=appuser:appgroup src/ ./src/
+COPY --chown=appuser:appgroup frontend/dist/ ./frontend/dist/
 COPY --chown=appuser:appgroup models/ ./models/
 COPY --chown=appuser:appgroup data/ ./data/
 
-# Cấp quyền thực thi cho entrypoint script
-RUN chmod +x /app/docker-entrypoint.sh
+# Chuẩn hóa LF (phòng lỗi CRLF trên Windows) và cấp quyền thực thi cho entrypoint script
+RUN sed -i 's/\r$//' /app/docker-entrypoint.sh && chmod +x /app/docker-entrypoint.sh
 
 # Chuyển đổi sang người dùng Non-root an toàn
 USER 1001:1001

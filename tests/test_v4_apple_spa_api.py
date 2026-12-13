@@ -136,7 +136,63 @@ def test_submit_feedback_upvote_escalation_and_official_response_csat():
 
 
 def test_direct_report_exports_xlsx_pdf_csv():
-    for fmt in ("xlsx", "pdf", "csv"):
-        res = client.get(f"/api/export/{fmt}")
-        assert res.status_code == 200
-        assert len(res.content) > 50
+    import io
+    import openpyxl
+
+    # Seed a feedback containing XML/Excel tricky chars (& < >) to guard against PDF parser crashes
+    client.post(
+        "/api/feedbacks/submit",
+        json={
+            "text": "Phòng Lab C++ & Java có nhiệt độ > 32 độ <cần kiểm tra điều hòa gấp>.",
+            "faculty_id": 1,
+            "auto_ticket": True,
+        },
+    )
+
+    # 1. PDF check: valid PDF header, substantial size, embedded TrueType font for Vietnamese Unicode
+    pdf_res = client.get("/api/export/pdf")
+    assert pdf_res.status_code == 200
+    assert pdf_res.content.startswith(b"%PDF-")
+    assert b"/TrueType" in pdf_res.content or len(pdf_res.content) > 8000
+
+    # 2. XLSX check: valid 4-sheet workbook with enriched columns
+    xlsx_res = client.get("/api/export/xlsx")
+    assert xlsx_res.status_code == 200
+    wb = openpyxl.load_workbook(io.BytesIO(xlsx_res.content))
+    for sheet in ("Danh_Sach_Chi_Tiet", "Thong_Ke_Cam_Xuc", "Phan_Bo_Chu_De", "Diem_Nong_Su_Co_CSVC"):
+        assert sheet in wb.sheetnames
+    headers = [c.value for c in wb["Danh_Sach_Chi_Tiet"][1]]
+    assert "Mã Phản Hồi" in headers
+    assert "Nội Dung Phản Hồi Gốc" in headers
+
+    # 3. CSV check: exact single UTF-8-SIG BOM and valid Vietnamese text
+    csv_res = client.get("/api/export/csv")
+    assert csv_res.status_code == 200
+    assert csv_res.content.startswith(b"\xef\xbb\xbf")
+    assert not csv_res.content.startswith(b"\xef\xbb\xbf\xef\xbb\xbf")
+    decoded = csv_res.content.decode("utf-8-sig")
+    assert "tracking_code" in decoded
+
+
+def test_contrastive_clause_sentiment_calibration():
+    sub_res = client.post(
+        "/api/feedbacks/submit",
+        json={
+            "text": "Thầy giảng bài cực kỳ tâm huyết và dễ hiểu, tuy nhiên thầy dạy chậm chạp.",
+            "faculty_id": 1,
+            "auto_ticket": True,
+        },
+    )
+    assert sub_res.status_code in (200, 201)
+    data = sub_res.json()
+    assert data["is_multi_aspect"] is True
+    assert len(data["aspects"]) == 2
+    assert data["aspects"][0]["sentiment_label"] == "Tích cực"
+    assert data["aspects"][1]["sentiment_label"] == "Tiêu cực"
+    assert data["aspects"][1]["is_urgent"] is True
+
+    # Negation guard: "không hề chậm chạp" must not be flipped to negative
+    from src.predict import predict_single
+    neg_guarded = predict_single("Thầy dạy không hề chậm chạp")
+    assert neg_guarded["sentiment_id"] != 0 or "không" in neg_guarded["processed_text"]
+

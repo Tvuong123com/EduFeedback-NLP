@@ -236,15 +236,16 @@ class BatchProcessor:
                         job.topic_summary = topic_summary.copy()
                         job.duration_seconds = time.time() - t_start
 
-            # Lưu vào Database nếu được yêu cầu
+            # Lưu vào Database và tự động sinh phiếu xử lý SLA cho các dòng khẩn cấp nếu được yêu cầu
             if save_to_db and results:
                 try:
                     from src.db.session import get_db_session
-                    from src.db.repository import create_feedback
+                    from src.db.repository import create_feedback, create_action_ticket
+                    from src.recommendation import recommend_action
 
                     with get_db_session() as db:
                         for item in results:
-                            create_feedback(
+                            fb = create_feedback(
                                 db=db,
                                 raw_text=item["original_text"],
                                 cleaned_text=item["processed_text"],
@@ -257,6 +258,23 @@ class BatchProcessor:
                                 is_urgent=item["is_urgent"],
                                 urgent_reason=item["urgent_reason"],
                             )
+                            if item.get("is_urgent") or item.get("sentiment_id") == 0:
+                                rec = recommend_action(
+                                    item["original_text"],
+                                    sentiment_id=item["sentiment_id"],
+                                    topic_id=item["topic_id"],
+                                    is_urgent=bool(item.get("is_urgent")),
+                                )
+                                if rec.auto_ticket_recommended or item.get("is_urgent"):
+                                    create_action_ticket(
+                                        db=db,
+                                        feedback_id=fb.id,
+                                        ticket_type=rec.ticket_type,
+                                        priority=rec.priority,
+                                        assigned_department=rec.target_department,
+                                        description=item["original_text"],
+                                        recommendation_action=rec.action_plan,
+                                    )
                 except Exception as db_err:
                     logger.warning(f"Không thể lưu kết quả batch vào database: {db_err}")
 
