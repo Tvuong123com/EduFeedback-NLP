@@ -196,3 +196,16 @@ def test_contrastive_clause_sentiment_calibration():
     neg_guarded = predict_single("Thầy dạy không hề chậm chạp")
     assert neg_guarded["sentiment_id"] != 0 or "không" in neg_guarded["processed_text"]
 
+
+
+def test_faculty_analytics_per_faculty_breakdown():
+    res = client.get("/api/analytics/faculty-summary")
+    assert res.status_code == 200
+    payload = res.json()
+    assert "faculties" in payload
+    assert "sentiment_topic_matrix" in payload
+    assert len(payload["faculties"]) >= 1
+    first_fac = payload["faculties"][0]
+    assert "topic_distribution" in first_fac
+    assert "sentiment_topic_matrix" in first_fac
+    assert set(first_fac["topic_distribution"].keys()) == {"Giảng viên", "Chương trình", "Cơ sở vật chất", "Khác"}

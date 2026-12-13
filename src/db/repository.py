@@ -3,6 +3,7 @@ Module Repository cung cấp các thao tác truy xuất và xử lý dữ liệu
 cho EduFeedback AI, đảm bảo tính toàn vẹn giao dịch và xử lý ngoại lệ chặt chẽ.
 """
 
+import re
 from datetime import datetime, date, timezone
 from typing import List, Optional, Dict, Any
 
@@ -781,12 +782,35 @@ def get_faculty_analytics_summary(db: Session) -> Dict[str, Any]:
         else:
             unlinked_feedbacks.append(fb)
 
+    _SYNTHETIC_TEST_FAC_RE = re.compile(r"^(?:F_[0-9A-F]{4}|FAC_[0-9A-F]{6}|TEST_FAC)$", re.IGNORECASE)
+    _TOPIC_NAMES = {0: "Giảng viên", 1: "Chương trình", 2: "Cơ sở vật chất", 3: "Khác"}
+    _SENT_NAMES = {2: "Tích cực", 1: "Trung lập", 0: "Tiêu cực"}
+
+    def _compute_topic_and_matrix(items: List[Feedback]) -> Dict[str, Any]:
+        t_dist = {t: 0 for t in _TOPIC_NAMES.values()}
+        mat = {s: {t: 0 for t in _TOPIC_NAMES.values()} for s in _SENT_NAMES.values()}
+        for item in items:
+            t_lbl = _TOPIC_NAMES.get(item.topic_id, "Khác")
+            s_lbl = _SENT_NAMES.get(item.sentiment_id, "Trung lập")
+            t_dist[t_lbl] += 1
+            mat[s_lbl][t_lbl] += 1
+        return {"topic_distribution": t_dist, "sentiment_topic_matrix": mat}
+
+    # Ưu tiên các Khoa đào tạo thực tế (loại bỏ các bản ghi fixture kiểm thử rỗng không có phản hồi)
+    active_faculties = [
+        f
+        for f in faculties
+        if not (_SYNTHETIC_TEST_FAC_RE.match(f.code or "") and len(fac_buckets.get(f.id, [])) == 0)
+    ]
+    if not active_faculties:
+        active_faculties = faculties
+
     faculty_rows = []
-    for idx, f in enumerate(faculties):
+    for idx, f in enumerate(active_faculties):
         fbs = list(fac_buckets.get(f.id, []))
-        # Nếu DB có phản hồi chung chưa gắn lớp, phân bổ deterministically theo id % len(faculties) cho báo cáo so sánh đơn vị
-        if not fbs and unlinked_feedbacks and len(faculties) > 0:
-            fbs = [ufb for ufb in unlinked_feedbacks if (ufb.id % len(faculties)) == idx]
+        # Phân bổ không trùng lặp các phản hồi khảo sát chung chưa gắn lớp về các Khoa đào tạo để tổng số khớp 100% toàn trường
+        if unlinked_feedbacks and len(active_faculties) > 0:
+            fbs.extend([ufb for ufb in unlinked_feedbacks if (ufb.id % len(active_faculties)) == idx])
 
         total = len(fbs)
         pos = sum(1 for item in fbs if item.sentiment_id == 2)
@@ -795,6 +819,7 @@ def get_faculty_analytics_summary(db: Session) -> Dict[str, Any]:
         urg = sum(1 for item in fbs if item.is_urgent)
         sat_rate = round((pos / total) * 100.0, 1) if total > 0 else 100.0
         edu_nps = round(((pos - neg) / total) * 100.0, 1) if total > 0 else 0.0
+        breakdown = _compute_topic_and_matrix(fbs)
 
         if total == 0:
             status_lbl = "Chưa có phản hồi"
@@ -820,6 +845,8 @@ def get_faculty_analytics_summary(db: Session) -> Dict[str, Any]:
             "satisfaction_rate": sat_rate,
             "edu_nps": edu_nps,
             "status": status_lbl,
+            "topic_distribution": breakdown["topic_distribution"],
+            "sentiment_topic_matrix": breakdown["sentiment_topic_matrix"],
         })
 
     faculty_rows.sort(key=lambda r: (r["edu_nps"], r["satisfaction_rate"], r["total_feedbacks"]), reverse=True)
@@ -836,11 +863,15 @@ def get_faculty_analytics_summary(db: Session) -> Dict[str, Any]:
         })
     course_rows.sort(key=lambda r: (r["urgent"], r["neg"]), reverse=True)
 
+    overall_breakdown = _compute_topic_and_matrix(all_feedbacks)
+
     return {
         "faculties": faculty_rows,
         "courses": course_rows,
         "unlinked_count": len(unlinked_feedbacks),
         "total_feedbacks": len(all_feedbacks),
+        "topic_distribution": overall_breakdown["topic_distribution"],
+        "sentiment_topic_matrix": overall_breakdown["sentiment_topic_matrix"],
     }
 
 

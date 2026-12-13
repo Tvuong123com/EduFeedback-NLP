@@ -866,3 +866,19 @@ Nhật ký thực thi và chuyển giao kỹ thuật theo chuẩn Rule 8.
   - `BAI-HOC.md` & `DEV_LOG.md`: Ghi nhận bài học chặn lỗi `1fr` intrinsic width blowout.
 - **Lệnh Kiểm thử Đã Chạy & Kết quả:**
   - Kiểm chứng trực quan trình duyệt trên `http://127.0.0.1:8000/voice`: Desktop `1440x900` (`leftCard.right = 712 <= rightCard.left = 728`, khoảng cách `16px`, đồng đều `632px` mỗi cột) và Mobile `390x844` (xếp dọc cách nhau `16px`, `scrollWidth <= innerWidth`, `0` lỗi Console).
+
+
+---
+
+## [2026-12-13] - Nâng Cấp Bộ Lọc Khoa Động Toàn Diện Trên Trang Phân Tích ĐBCL (`/analytics`)
+
+- **Người thực hiện:** Antigravity Engineer
+- **Tên Task & Phase:** [Full-Stack Analytics Enhancement] Đồng bộ lọc theo Khoa cho toàn bộ KPI, Biểu đồ tròn, Phân bố Chủ đề, Đường xu hướng CSAT và Ma trận Điểm nóng 2 chiều trên `/analytics`.
+- **File tạo / sửa đổi:**
+  - `src/db/repository.py`: Nâng cấp `get_faculty_analytics_summary` loại bỏ các bản ghi Khoa kiểm thử rỗng (`F_XXXX`, `FAC_XXXXXX`, `TEST_FAC`), phân bổ đầy đủ 100% phản hồi theo từng Khoa và trả về thêm `topic_distribution` + `sentiment_topic_matrix` (`3x4`) chi tiết cho từng Khoa và toàn trường.
+  - `frontend/src/pages/AnalyticsPage.jsx` & `frontend/dist/*`: Kết nối `selectedFacultyCode` đồng bộ vào 4 thẻ KPI, biểu đồ tròn cảm xúc, thanh tiến độ 4 chủ đề, đường xu hướng 5 học kỳ, ma trận điểm nóng 2 chiều và nút đặt lại `Toàn trường`; hỗ trợ bấm trực tiếp vào từng dòng Khoa trong bảng xếp hạng để lọc nhanh.
+  - `tests/test_v4_apple_spa_api.py`: Bổ sung bài kiểm thử `test_faculty_analytics_per_faculty_breakdown`.
+- **Lệnh Kiểm thử Đã Chạy & Kết quả:**
+  - `pytest tests/test_v4_apple_spa_api.py -q`: **7/7 tests PASSED (100%)**.
+  - Kiểm chứng trực quan trình duyệt trên `http://127.0.0.1:8000/analytics` ở Desktop `1440x900` và Mobile `390x844` khi chuyển đổi `ALL` (`187` mẫu, CSAT `51.9%`, NPS `+3.8`) -> `CS` (`35` mẫu, CSAT `80.0%`, NPS `+60.0`) -> `SE` (`47` mẫu, CSAT `46.8%`, NPS `-6.4`): toàn bộ biểu đồ đổi số liệu tức thì, không tràn ngang, `0` lỗi Console.
+  - Cố định tuyệt đối thanh công cụ lọc Khoa ở góc trên bên phải `.page-header-apple` (`flex: 1 1 380px; min-width: 0` cho cột tiêu đề và bỏ nút động làm đổi độ rộng thanh công cụ, kết hợp `maxWidth: '100%'` cho Mobile `390x844`): tọa độ hộp `<select>` giữ nguyên `x = 932.64, y = 150.91` (`deltaX = 0, deltaY = 0`) khi chuyển qua lại giữa `Tất cả Khoa` và mọi Khoa con.
