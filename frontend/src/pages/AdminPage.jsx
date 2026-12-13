@@ -26,12 +26,13 @@ const NEXT_STATUS = {
   RESOLVED: 'CLOSED',
 };
 
-export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
+export default function AdminPage({ isMockMode, onToggleMockMode, adminToken, onAdminAuth }) {
   // Login form
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('edu2026');
   const [authErr, setAuthErr] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+  const [opErr, setOpErr] = useState('');
 
   // Admin workspace tabs
   const [activeTab, setActiveTab] = useState('kanban');
@@ -88,40 +89,56 @@ export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
   const handleAdvanceTicket = async (ticket) => {
     const next = NEXT_STATUS[ticket.status];
     if (!next) return;
-    await api.updateTicketStatus(ticket.id, next, `Chuyển trạng thái sang ${next}`, isMockMode);
-    setTickets((prev) => prev.map((t) => (t.id === ticket.id ? { ...t, status: next } : t)));
+    setOpErr('');
+    try {
+      await api.updateTicketStatus(ticket.id, next, `Chuyển trạng thái sang ${next}`, isMockMode);
+      setTickets((prev) => prev.map((t) => (t.id === ticket.id ? { ...t, status: next } : t)));
+    } catch (err) {
+      setOpErr(`Không thể lưu trạng thái phiếu: ${err.message}`);
+    }
   };
 
   const handlePublishOfficialResponse = async (e) => {
     e.preventDefault();
     if (!respondingTicket || !officialNote.trim()) return;
-    await api.respondToTicket(respondingTicket.id, officialNote.trim(), responseStatus, isMockMode);
-    setTickets((prev) =>
-      prev.map((t) =>
-        t.id === respondingTicket.id
-          ? { ...t, official_response: officialNote.trim(), status: responseStatus }
-          : t
-      )
-    );
-    setRespondingTicket(null);
-    setOfficialNote('');
+    setOpErr('');
+    try {
+      await api.respondToTicket(respondingTicket.id, officialNote.trim(), responseStatus, isMockMode);
+      setTickets((prev) =>
+        prev.map((t) =>
+          t.id === respondingTicket.id
+            ? { ...t, official_response: officialNote.trim(), status: responseStatus }
+            : t
+        )
+      );
+      setRespondingTicket(null);
+      setOfficialNote('');
+    } catch (err) {
+      setOpErr(`Không thể lưu phản hồi chính thức: ${err.message}`);
+    }
   };
 
   const handleCreateManualTicket = async (e) => {
     e.preventDefault();
     if (!newTicketForm.description.trim()) return;
-    const created = await api.createTicket(
-      {
-        ticket_type: 'FACILITY',
-        priority: newTicketForm.priority,
-        assigned_department: newTicketForm.assigned_department,
-        description: newTicketForm.description.trim(),
-      },
-      isMockMode
-    );
-    setTickets((prev) => [created, ...prev]);
-    setShowNewTicket(false);
-    setNewTicketForm({ assigned_department: 'Phòng Quản trị Thiết bị & CSVC', priority: 'HIGH', description: '' });
+    setOpErr('');
+    try {
+      const created = await api.createTicket(
+        {
+          ticket_type: 'FACILITY',
+          priority: newTicketForm.priority,
+          assigned_department: newTicketForm.assigned_department,
+          description: newTicketForm.description.trim(),
+          recommendation_action: 'Kiểm tra thực tế và triển khai khắc phục theo cam kết SLA.',
+        },
+        isMockMode
+      );
+      setTickets((prev) => [created, ...prev]);
+      setShowNewTicket(false);
+      setNewTicketForm({ assigned_department: 'Phòng Quản trị Thiết bị & CSVC', priority: 'HIGH', description: '' });
+    } catch (err) {
+      setOpErr(`Không thể tạo phiếu mới: ${err.message}`);
+    }
   };
 
   const handleBatchUpload = async (e) => {
@@ -280,6 +297,45 @@ export default function AdminPage({ isMockMode, adminToken, onAdminAuth }) {
             </button>
           </div>
         </div>
+
+        {isMockMode ? (
+          <div
+            style={{
+              padding: '12px 16px',
+              borderRadius: 16,
+              background: 'var(--color-status-warning-bg)',
+              border: '1px solid var(--color-status-warning-border)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: 12,
+              flexWrap: 'wrap',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+              <AlertCircle size={16} className="text-warning flex-shrink-0" />
+              <span>
+                <strong>Đang ở chế độ Dữ liệu Mẫu (ảo):</strong> Thao tác sửa phiếu, nhập lô hoặc duyệt hậu kiểm chỉ hiển thị tạm thời và sẽ tự khôi phục khi F5. Chuyển sang <strong>Backend</strong> để lưu vĩnh viễn vào CSDL SQLite.
+              </span>
+            </div>
+            {onToggleMockMode ? (
+              <button
+                type="button"
+                className="btn-primary"
+                style={{ minHeight: 34, padding: '5px 14px', fontSize: 12.5 }}
+                onClick={() => onToggleMockMode(false)}
+              >
+                <span>Chuyển sang Backend (Lưu CSDL thật)</span>
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+
+        {opErr ? (
+          <div className="pill-badge neg" style={{ padding: '10px 14px', fontSize: 13 }}>
+            <AlertCircle size={15} /> {opErr}
+          </div>
+        ) : null}
 
         {activeTab === 'kanban' ? (
           <>

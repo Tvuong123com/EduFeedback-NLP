@@ -1053,12 +1053,15 @@ def list_tickets(
     return [
         ActionTicketResponse(
             id=t.id,
+            feedback_id=t.feedback_id,
             ticket_type=t.ticket_type,
             priority=t.priority,
             status=t.status,
             assigned_department=t.assigned_department,
             description=t.description,
             recommendation_action=t.recommendation_action,
+            official_response=t.official_response,
+            student_csat=t.student_csat,
             created_at=t.created_at,
             resolved_at=t.resolved_at,
         )
@@ -1086,12 +1089,15 @@ def create_ticket(
         db.refresh(ticket)
         return ActionTicketResponse(
             id=ticket.id,
+            feedback_id=ticket.feedback_id,
             ticket_type=ticket.ticket_type,
             priority=ticket.priority,
             status=ticket.status,
             assigned_department=ticket.assigned_department,
             description=ticket.description,
             recommendation_action=ticket.recommendation_action,
+            official_response=ticket.official_response,
+            student_csat=ticket.student_csat,
             created_at=ticket.created_at,
             resolved_at=ticket.resolved_at,
         )
@@ -1133,12 +1139,15 @@ def update_ticket(
         db.refresh(ticket)
         return ActionTicketResponse(
             id=ticket.id,
+            feedback_id=ticket.feedback_id,
             ticket_type=ticket.ticket_type,
             priority=ticket.priority,
             status=ticket.status,
             assigned_department=ticket.assigned_department,
             description=ticket.description,
             recommendation_action=ticket.recommendation_action,
+            official_response=ticket.official_response,
+            student_csat=ticket.student_csat,
             created_at=ticket.created_at,
             resolved_at=ticket.resolved_at,
         )

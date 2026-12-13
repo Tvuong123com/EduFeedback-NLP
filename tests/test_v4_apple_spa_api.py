@@ -209,3 +209,36 @@ def test_faculty_analytics_per_faculty_breakdown():
     assert "topic_distribution" in first_fac
     assert "sentiment_topic_matrix" in first_fac
     assert set(first_fac["topic_distribution"].keys()) == {"Giảng viên", "Chương trình", "Cơ sở vật chất", "Khác"}
+
+
+def test_admin_ticket_persistence_across_list_reload():
+    # Manual ticket creation without explicit recommendation_action + official response persistence in GET /api/tickets
+    create_res = client.post(
+        "/api/tickets",
+        json={
+            "ticket_type": "FACILITY",
+            "priority": "HIGH",
+            "assigned_department": "Phòng Quản trị Thiết bị & CSVC",
+            "description": "Kiểm tra loa hội trường A101",
+        },
+    )
+    assert create_res.status_code == 201
+    tk_id = create_res.json()["id"]
+
+    # Advance status & publish official response
+    patch_res = client.patch(f"/api/tickets/{tk_id}", json={"status": "IN_PROGRESS", "note": "Đang kiểm tra"})
+    assert patch_res.status_code == 200
+
+    resp_res = client.post(
+        f"/api/tickets/{tk_id}/respond",
+        json={"official_response": "Đã thay cáp âm thanh hội trường A101.", "new_status": "RESOLVED"},
+    )
+    assert resp_res.status_code == 200
+
+    # Reload via GET /api/tickets (simulating browser F5) and verify status + official_response are preserved
+    list_res = client.get("/api/tickets?limit=150")
+    assert list_res.status_code == 200
+    found = next((t for t in list_res.json() if t["id"] == tk_id), None)
+    assert found is not None
+    assert found["status"] == "RESOLVED"
+    assert found["official_response"] == "Đã thay cáp âm thanh hội trường A101."

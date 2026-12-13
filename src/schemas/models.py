@@ -95,18 +95,24 @@ class ActionTicketCreate(BaseModel):
     priority: str = Field("HIGH", description="Mức độ ưu tiên: LOW, MEDIUM, HIGH, URGENT")
     assigned_department: str = Field("Phòng Quản trị Thiết bị", description="Phòng ban chịu trách nhiệm")
     description: str = Field(..., description="Mô tả nội dung sự cố hoặc vấn đề cần xử lý")
-    recommendation_action: str = Field(..., description="Khuyến nghị hành động kỹ thuật/sư phạm")
+    recommendation_action: str = Field(
+        "Kiểm tra thực tế và triển khai khắc phục theo cam kết SLA.",
+        description="Khuyến nghị hành động kỹ thuật/sư phạm",
+    )
 
 
 class ActionTicketResponse(BaseModel):
     """Thông tin phiếu sự cố hoàn chỉnh."""
     id: int = Field(..., description="Mã số phiếu")
+    feedback_id: Optional[int] = None
     ticket_type: str
     priority: str
     status: str = Field(..., description="Trạng thái: NEW, IN_PROGRESS, RESOLVED, CLOSED")
     assigned_department: str
     description: str
     recommendation_action: str
+    official_response: Optional[str] = None
+    student_csat: Optional[str] = None
     created_at: datetime
     resolved_at: Optional[datetime] = None
 

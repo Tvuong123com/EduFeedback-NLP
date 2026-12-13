@@ -79,6 +79,7 @@ export default function App() {
 
   const sharedProps = {
     isMockMode,
+    onToggleMockMode: handleToggleMockMode,
     adminToken,
     onAdminAuth: handleAdminAuth,
   };

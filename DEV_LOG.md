@@ -882,3 +882,17 @@ Nhật ký thực thi và chuyển giao kỹ thuật theo chuẩn Rule 8.
   - `pytest tests/test_v4_apple_spa_api.py -q`: **7/7 tests PASSED (100%)**.
   - Kiểm chứng trực quan trình duyệt trên `http://127.0.0.1:8000/analytics` ở Desktop `1440x900` và Mobile `390x844` khi chuyển đổi `ALL` (`187` mẫu, CSAT `51.9%`, NPS `+3.8`) -> `CS` (`35` mẫu, CSAT `80.0%`, NPS `+60.0`) -> `SE` (`47` mẫu, CSAT `46.8%`, NPS `-6.4`): toàn bộ biểu đồ đổi số liệu tức thì, không tràn ngang, `0` lỗi Console.
   - Cố định tuyệt đối thanh công cụ lọc Khoa ở góc trên bên phải `.page-header-apple` (`flex: 1 1 380px; min-width: 0` cho cột tiêu đề và bỏ nút động làm đổi độ rộng thanh công cụ, kết hợp `maxWidth: '100%'` cho Mobile `390x844`): tọa độ hộp `<select>` giữ nguyên `x = 932.64, y = 150.91` (`deltaX = 0, deltaY = 0`) khi chuyển qua lại giữa `Tất cả Khoa` và mọi Khoa con.
+
+
+---
+
+## [2026-12-13] - Bảo Toàn Lưu Trữ Bền Vững Trên Trang Quản Trị (`/admin`) Sau Khi Tải Lại Trang & Cảnh Báo Rõ Chế Độ Dữ Liệu Mẫu
+
+- **Người thực hiện:** Antigravity Engineer
+- **Tên Task & Phase:** [Admin Persistence & UX Guardrail] Sửa thiếu trường `official_response` trên `GET /api/tickets`, chuẩn hóa tạo phiếu thủ công và hiển thị thanh nhắc chuyển từ `Mẫu` sang `Backend` thật trên `/admin`.
+- **File tạo / sửa đổi:**
+  - `src/schemas/models.py` & `api.py`: Bổ sung `feedback_id`, `official_response`, `student_csat` vào `ActionTicketResponse` (`GET /api/tickets`, `POST /api/tickets`, `PATCH /api/tickets/{id}`) và đặt giá trị mặc định cho `ActionTicketCreate.recommendation_action`.
+  - `frontend/src/App.jsx` & `frontend/src/pages/AdminPage.jsx`: Hiển thị thanh cảnh báo khi đang ở chế độ `Mẫu` (dữ liệu ảo chỉ lưu tạm trên RAM) kèm nút 1 chạm chuyển sang `Backend` (lưu CSDL SQLite thật), đồng thời hiển thị thông báo lỗi rõ ràng nếu thao tác lưu thất bại.
+  - `tests/test_v4_apple_spa_api.py`: Bổ sung bài kiểm thử `test_admin_ticket_persistence_across_list_reload`.
+- **Lệnh Kiểm thử Đã Chạy & Kết quả:**
+  - `pytest tests/test_v4_apple_spa_api.py -v`: **8/8 tests PASSED (100%)**.
